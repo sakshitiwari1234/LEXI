@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lexi – Your Learning Companion</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">LEXIENT</div>
+    <div class="tagline">Your intelligent learning companion</div>
+  </header>
+
+  <main class="container">
+
+    <section class="input-card">
+      <h2>Add New Knowledge</h2>
+
+      <input id="title" placeholder="Title (optional)" />
+      <textarea id="text" placeholder="Paste your article, notes, or learning content here..."></textarea>
+
+      <button id="summarizeBtn">Summarize & Save</button>
+
+      <div class="summary-section">
+        <h3>Summary</h3>
+        <div id="summaryBox">Nothing yet.</div>
+      </div>
+    </section>
+
+    <section class="timeline-card">
+      <h2>Knowledge Timeline</h2>
+      <ul id="timeline"></ul>
+    </section>
+    <button id="logoutBtn">Logout</button>
+
+
+  </main>
+
+  <footer>
+    Built with ❤️ for focused learning
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
