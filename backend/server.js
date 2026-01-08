@@ -10,7 +10,7 @@ const jwt = require("jsonwebtoken");
 
 const Note = require("./models/Note");
 const User = require("./models/User");
-const requireAuth = require("./middleware/requireAuth");
+const auth = require("./middleware/auth");
 
 const app = express();
 
@@ -78,11 +78,33 @@ app.post("/auth/signup", async (req, res) => {
   
 });
 
+// app.post("/auth/login", async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+
+//     if (!email || !password) return res.status(400).json({ message: "Email and password required" });
+
+//     const user = await User.findOne({ email: email.toLowerCase().trim() });
+//     if (!user) return res.status(401).json({ message: "Invalid credentials" });
+
+//     const ok = await bcrypt.compare(password, user.passwordHash);
+//     if (!ok) return res.status(401).json({ message: "Invalid credentials" });
+
+//     const token = signToken(user);
+//     res.json({ token, user: { id: user._id, name: user.name, email: user.email } });
+//   } catch (err) {
+//     console.error("Login error:", err)
+//     res.status(500).json({ message: "Login failed" });
+//   }
+// });
+
 app.post("/auth/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) return res.status(400).json({ message: "Email and password required" });
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password required" });
+    }
 
     const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) return res.status(401).json({ message: "Invalid credentials" });
@@ -90,22 +112,28 @@ app.post("/auth/login", async (req, res) => {
     const ok = await bcrypt.compare(password, user.passwordHash);
     if (!ok) return res.status(401).json({ message: "Invalid credentials" });
 
-    const token = signToken(user);
-    res.json({ token, user: { id: user._id, name: user.name, email: user.email } });
+    const token = signToken(user); // ✅ use the same helper everywhere
+
+    res.json({
+      token,
+      user: { id: user._id, name: user.name, email: user.email }
+    });
   } catch (err) {
-    console.error("Login error:", err)
+    console.error("Login error:", err);
     res.status(500).json({ message: "Login failed" });
   }
 });
 
+
 // ------------- PROTECTED NOTES -------------
-app.get("/notes", requireAuth, async (req, res) => {
+app.get("/notes", auth, async (req, res) => {
   const notes = await Note.find({ userId: req.user.id }).sort({ createdAt: -1 });
   res.json(notes);
 });
 
-app.post("/summarize", requireAuth, async (req, res) => {
+app.post("/summarize", auth, async (req, res) => {
   const { title, text } = req.body;
+  
 
   if (!text || text.trim().length === 0) {
     return res.status(400).json({ message: "Text is required" });
