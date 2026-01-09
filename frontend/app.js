@@ -62,6 +62,8 @@ document.getElementById("summarizeBtn")?.addEventListener("click", async () => {
   await res.json();
   loadTimeline();
 });
+
+// on clicking the logout button again login page will render so adding event listener for this.
 const logoutBtn = document.getElementById("logoutBtn");
 
 if (logoutBtn) {
