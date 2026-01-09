@@ -62,6 +62,20 @@ document.getElementById("summarizeBtn")?.addEventListener("click", async () => {
   await res.json();
   loadTimeline();
 });
+const logoutBtn = document.getElementById("logoutBtn");
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", () => {
+    console.log("Logout clicked ✅");
+    localStorage.removeItem("token");   // token delete
+    localStorage.removeItem("user");    // optional
+    window.location.reload();           // simplest: reload -> login state back
+  });
+} else {
+  console.log("logoutBtn not found ❌");
+}
+
+
 
 // On load
 if (!token()) goLogin();
