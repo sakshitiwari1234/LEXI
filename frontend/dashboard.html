@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Lexient • Dashboard</title>
+  <style>
+    body{margin:0;font-family:system-ui;background:#070b14;color:#eaf1ff}
+    .wrap{width:min(1000px,92%);margin:40px auto}
+    .card{border:1px solid rgba(255,255,255,0.10);background:rgba(15,23,48,0.65);border-radius:18px;padding:18px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+    .box{border:1px solid rgba(255,255,255,0.10);border-radius:16px;padding:14px;background:rgba(255,255,255,0.04)}
+    a{color:#6ea8fe;text-decoration:none}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 style="margin:0 0 6px;">Dashboard (V1)</h1>
+      <p style="margin:0;color:rgba(233,240,255,0.7);line-height:1.6">
+        Yaha pe main app hoga: summarize by <b>Text</b>, <b>PDF upload</b>, <b>Video ID</b>.
+        Abhi ke liye ye placeholder hai.
+      </p>
+
+      <div class="grid">
+        <div class="box">
+          <h3 style="margin:0 0 6px;">Text Summarizer</h3>
+          <p style="margin:0;color:rgba(233,240,255,0.7)">Paste text → summarize → save</p>
+        </div>
+        <div class="box">
+          <h3 style="margin:0 0 6px;">PDF Upload</h3>
+          <p style="margin:0;color:rgba(233,240,255,0.7)">Upload PDF → extract → summarize</p>
+        </div>
+        <div class="box">
+          <h3 style="margin:0 0 6px;">Video ID</h3>
+          <p style="margin:0;color:rgba(233,240,255,0.7)">Fetch transcript → summarize</p>
+        </div>
+      </div>
+
+      <p style="margin:14px 0 0;color:rgba(233,240,255,0.7)">
+        Back to <a href="./index.html">Landing</a> • Go to <a href="./timeline.html">Timeline</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>
