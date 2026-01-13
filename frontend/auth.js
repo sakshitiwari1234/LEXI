@@ -1,13 +1,14 @@
-console.log("auth.js loaded v1");
+console.log("auth.js loaded (login+signup) ✅");
 
-// Grab the form directly (since script is at bottom of login.html)
-const loginForm = document.getElementById("loginForm");
-console.log("loginForm =", loginForm);
-
-function setMsg(text) {
+function setMsg(text, ok = false) {
   const el = document.getElementById("msg");
-  if (el) el.textContent = text || "";
+  if (!el) return;
+  el.style.color = ok ? "#16a34a" : "#b91c1c";
+  el.textContent = text || "";
 }
+
+// ---------- LOGIN ----------
+const loginForm = document.getElementById("loginForm");
 
 async function doLogin() {
   const email = document.getElementById("email").value.trim();
@@ -20,22 +21,24 @@ async function doLogin() {
   });
 
   const data = await res.json().catch(() => ({}));
-  console.log("login status:", res.status, data);
+  console.log("LOGIN:", res.status, data);
 
   if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
   if (!data.token) throw new Error("Token missing in response");
 
   localStorage.setItem("token", data.token);
-  console.log("saved token:", localStorage.getItem("token"));
-  window.location.replace("/");
+  if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+
+  setMsg("Login successful ✅ Redirecting...", true);
+
+  // ✅ IMPORTANT FIX: go to protected app page
+  window.location.replace("/dashboard.html");
 }
 
 if (loginForm) {
-  // IMPORTANT: attach handler in the strongest way
+  console.log("Login page detected ✅");
   loginForm.onsubmit = async (e) => {
     e.preventDefault();
-    console.log("SUBMIT FIRED");
-
     try {
       setMsg("");
       await doLogin();
@@ -44,8 +47,46 @@ if (loginForm) {
       setMsg(err.message);
     }
   };
+}
 
-  console.log("onsubmit handler attached ✅");
-} else {
-  console.log("loginForm NOT FOUND ❌ (id mismatch / wrong page)");
+// ---------- SIGNUP ----------
+const signupBtn = document.getElementById("signupBtn");
+
+async function doSignup() {
+  const name = document.getElementById("name")?.value.trim() || "";
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const res = await fetch("/auth/signup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  console.log("SIGNUP:", res.status, data);
+
+  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+  if (!data.token) throw new Error("Token missing in response");
+
+  localStorage.setItem("token", data.token);
+  if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
+
+  setMsg("Account created ✅ Redirecting...", true);
+
+  // ✅ go to app page
+  window.location.replace("/dashboard.html");
+}
+
+if (signupBtn) {
+  console.log("Signup page detected ✅");
+  signupBtn.addEventListener("click", async () => {
+    try {
+      setMsg("");
+      await doSignup();
+    } catch (err) {
+      console.error("Signup failed:", err);
+      setMsg(err.message);
+    }
+  });
 }

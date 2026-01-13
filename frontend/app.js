@@ -1,5 +1,6 @@
 console.log("app.js loaded");
 
+// ---------- helpers
 function token() {
   return localStorage.getItem("token");
 }
@@ -19,13 +20,14 @@ async function apiFetch(url, options = {}) {
     ...options,
     headers: {
       ...(options.headers || {}),
+      "Content-Type": "application/json",
       Authorization: `Bearer ${t}`,
     },
   });
 
   if (res.status === 401) {
-    // token invalid OR header missing
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
     goLogin();
     return null;
   }
@@ -33,12 +35,20 @@ async function apiFetch(url, options = {}) {
   return res;
 }
 
+// ---------- page guards
+function requireAuth() {
+  if (!token()) goLogin();
+}
+
+// ---------- timeline loader (only if timeline exists)
 async function loadTimeline() {
+  const list = document.getElementById("timeline");
+  if (!list) return; // prevents crash on pages without timeline
+
   const res = await apiFetch("/notes");
   if (!res) return;
 
   const notes = await res.json();
-  const list = document.getElementById("timeline");
   list.innerHTML = "";
 
   notes.forEach((note) => {
@@ -48,37 +58,41 @@ async function loadTimeline() {
   });
 }
 
-document.getElementById("summarizeBtn")?.addEventListener("click", async () => {
-  const title = document.getElementById("title").value;
-  const text = document.getElementById("text").value;
+// ---------- summarize handler (only if button exists)
+function hookSummarize() {
+  const btn = document.getElementById("summarizeBtn");
+  if (!btn) return;
 
-  const res = await apiFetch("/summarize", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, text }),
+  btn.addEventListener("click", async () => {
+    const title = document.getElementById("title")?.value || "";
+    const text = document.getElementById("text")?.value || "";
+
+    const res = await apiFetch("/summarize", {
+      method: "POST",
+      body: JSON.stringify({ title, text }),
+    });
+
+    if (!res) return;
+    await res.json();
+    loadTimeline();
   });
-
-  if (!res) return;
-  await res.json();
-  loadTimeline();
-});
-
-// on clicking the logout button again login page will render so adding event listener for this.
-const logoutBtn = document.getElementById("logoutBtn");
-
-if (logoutBtn) {
-  logoutBtn.addEventListener("click", () => {
-    console.log("Logout clicked ✅");
-    localStorage.removeItem("token");   // token delete
-    localStorage.removeItem("user");    // optional
-    window.location.reload();           // simplest: reload -> login state back
-  });
-} else {
-  console.log("logoutBtn not found ❌");
 }
 
+// ---------- logout (redirect properly)
+function hookLogout() {
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (!logoutBtn) return;
 
+  logoutBtn.addEventListener("click", () => {
+    console.log("Logout clicked ✅");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.replace("/login.html"); // better than reload
+  });
+}
 
-// On load
-if (!token()) goLogin();
+// ---------- init
+requireAuth();
+hookSummarize();
+hookLogout();
 loadTimeline();
