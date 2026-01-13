@@ -88,5 +88,6 @@ if (signupBtn) {
       console.error("Signup failed:", err);
       setMsg(err.message);
     }
+    // hi there agian bruh
   });
 }
