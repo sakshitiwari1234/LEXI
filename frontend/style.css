@@ -1,162 +1,220 @@
-:root {
-  --bg: #f5f7fb;
-  --card: #ffffff;
-  --primary: #4f46e5;
-  --text: #1f2937;
-  --muted: #6b7280;
-}
+/* -------- LIGHT AUTH PAGES (simple + big brand) -------- */
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: "Segoe UI", sans-serif;
-  background: var(--bg);
-  color: var(--text);
-}
-
-/* Navbar */
-.navbar {
-  background: var(--card);
-  padding: 16px 32px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-}
-
-.logo {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.tagline {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-/* Layout */
-.container {
-  max-width: 1100px;
-  margin: 40px auto;
-  padding: 0 20px;
+.authShellLight{
+  min-height: 100vh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px;
+  grid-template-columns: 1.1fr 0.9fr;
+  background: #f7f8fc;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  color: #0f172a;
 }
 
-/* Cards */
-.input-card,
-.timeline-card {
-  background: var(--card);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-  animation: fadeUp 0.6s ease;
+.authLeftLight{
+  display:flex;
+  flex-direction: column;
+  justify-content:center;
+  padding: 60px;
+  background: linear-gradient(135deg, #ffffff, #f1f5ff);
+  border-right: 1px solid rgba(15,23,42,0.08);
 }
 
-h2 {
-  margin-top: 0;
+.brandBig{
+  font-size: clamp(60px, 6vw, 75px);
+  font-weight: 1000;
+  letter-spacing: 3px;
+  line-height: 1.0;
+  color: #0f172a;
 }
 
-/* Inputs */
-input,
-textarea {
-  width: 100%;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid #e5e7eb;
+.brandLine{
   margin-top: 12px;
+  font-size: 16px;
+  font-weight: 800;
+  color: rgba(15,23,42,0.70);
+}
+
+.brandSmall{
+  margin-top: 18px;
   font-size: 14px;
+  font-weight: 700;
+  color: rgba(15,23,42,0.65);
+  line-height: 1.7;
+  max-width: 52ch;
 }
 
-textarea {
-  min-height: 180px;
-  resize: vertical;
+.authRightLight{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding: 60px 18px;
 }
 
-input:focus,
-textarea:focus {
+.authCardLight{
+  width: min(420px, 100%);
+  background: #ffffff;
+  border: 1px solid rgba(15,23,42,0.10);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+}
+
+.authTitleLight{
+  margin:0;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.authSubLight{
+  margin: 8px 0 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(15,23,42,0.60);
+}
+
+.authFormLight{
+  display:grid;
+  gap: 12px;
+}
+
+.authFormLight input{
+  padding: 12px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(15,23,42,0.12);
+  background: #fbfcff;
+  color: #0f172a;
+  font-weight: 700;
   outline: none;
-  border-color: var(--primary);
 }
 
-/* Button */
-button {
-  margin-top: 16px;
-  background: var(--primary);
-  color: white;
+.authFormLight input:focus{
+  border-color: rgba(59,130,246,0.55);
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.10);
+}
+
+.authBtnLight{
+  padding: 12px 14px;
+  border-radius: 14px;
   border: none;
-  padding: 14px;
-  border-radius: 12px;
-  font-size: 15px;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: #2563eb;
+  color: white;
+  font-weight: 900;
+  cursor:pointer;
 }
 
-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(79,70,229,0.3);
+.authBtnLight:hover{
+  filter: brightness(1.03);
 }
 
-/* Summary */
-.summary-section {
-  margin-top: 24px;
+.authMsgLight{
+  margin: 10px 0 0;
+  font-weight: 800;
+  font-size: 13px;
+  color: #b91c1c;
+  min-height: 18px;
 }
 
-#summaryBox {
-  background: #f9fafb;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid #e5e7eb;
-  min-height: 60px;
+.authLinkLight{
+  margin-top: 14px;
+  font-weight: 700;
+  color: rgba(15,23,42,0.60);
+  font-size: 13px;
 }
 
-/* Timeline */
-#timeline {
-  list-style: none;
-  padding: 0;
-  margin-top: 16px;
+.authLinkLight a{
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 900;
 }
 
-#timeline li {
-  background: #f9fafb;
-  border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 12px;
-  transition: transform 0.2s ease;
+.authLinkLight a:hover{
+  text-decoration: underline;
 }
 
-#timeline li:hover {
-  transform: scale(1.02);
-}
-
-/* Footer */
-footer {
-  text-align: center;
-  padding: 20px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-/* Animation */
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+@media (max-width: 900px){
+  .authShellLight{grid-template-columns: 1fr;}
+  .authLeftLight{
+    border-right: none;
+    border-bottom: 1px solid rgba(15,23,42,0.08);
+    padding: 36px 18px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .authRightLight{padding: 30px 18px;}
 }
 
-/* Responsive */
-@media (max-width: 900px) {
-  .container {
-    grid-template-columns: 1fr;
-  }
+
+
+.authLeftLight{
+  position: relative;
+  overflow: hidden;
+}
+
+/* soft blobs */
+.authLeftLight::before{
+  content:"";
+  position:absolute;
+  width: 520px;
+  height: 520px;
+  left: -180px;
+  top: -160px;
+  background: radial-gradient(circle at 30% 30%, rgba(37,99,235,0.22), transparent 60%),
+              radial-gradient(circle at 70% 70%, rgba(34,197,94,0.18), transparent 55%);
+  filter: blur(2px);
+  border-radius: 50%;
+  pointer-events:none;
+}
+
+.authLeftLight::after{
+  content:"";
+  position:absolute;
+  width: 460px;
+  height: 460px;
+  right: -160px;
+  bottom: -160px;
+  background: radial-gradient(circle at 40% 40%, rgba(167,139,250,0.20), transparent 60%),
+              radial-gradient(circle at 70% 70%, rgba(37,99,235,0.12), transparent 55%);
+  border-radius: 50%;
+  pointer-events:none;
+}
+
+/* big faint icon behind the text */
+.brandBig{
+  position: relative;
+  z-index: 1;
+}
+
+.brandBig::before{
+  content:"✦";
+  position:absolute;
+  left: -14px;
+  top: -34px;
+  font-size: 120px;
+  line-height: 1;
+  color: rgba(15,23,42,0.08);
+  transform: rotate(-12deg);
+  z-index: -1;
+}
+
+/* make tagline a bit smoother */
+.brandLine{
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.5px;
+}
+
+/* optional: subtle separator line */
+.brandSmall{
+  position: relative;
+  z-index: 1;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+
+.brandSmall::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  width: 70px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(37,99,235,0.25);
 }

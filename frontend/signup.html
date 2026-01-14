@@ -7,24 +7,39 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="navbar">
-    <div class="logo">LEXIENT</div>
-    <div class="tagline">Signup</div>
-  </header>
 
-  <main class="container">
-    <section class="input-card" style="max-width:520px;margin:auto;">
-      <h2>Create Account</h2>
-      <input id="name" placeholder="Name (optional)" />
-      <input id="email" placeholder="Email" />
-      <input id="password" type="password" placeholder="Password (min 6 chars)" />
-      <button id="signupBtn" type="button">Signup</button>
-      <p id="msg" style="color:#b91c1c;margin-top:12px;"></p>
-      <p style="margin-top:14px;">
-        Already have an account? <a href="/login.html">Login</a>
-      </p>
+  <div class="authShellLight">
+    <!-- LEFT: big brand -->
+    <section class="authLeftLight">
+      <div class="brandBig">LEXIENT</div>
+      <div class="brandLine">Summarize • Save • Timeline</div>
+      <div class="brandSmall">
+        Create your account and start saving summaries.<br>
+        Your timeline will build automatically.
+      </div>
     </section>
-  </main>
+
+    <!-- RIGHT: form -->
+    <section class="authRightLight">
+      <div class="authCardLight">
+        <h2 class="authTitleLight">Signup</h2>
+        <p class="authSubLight">Make your Lexient account in 1 minute.</p>
+
+        <div class="authFormLight">
+          <input id="name" placeholder="Name (optional)" />
+          <input id="email" placeholder="Email" />
+          <input id="password" type="password" placeholder="Password (min 6 chars)" />
+          <button id="signupBtn" type="button" class="authBtnLight">Create Account</button>
+        </div>
+
+        <p id="msg" class="authMsgLight"></p>
+
+        <p class="authLinkLight">
+          Already have an account? <a href="/login.html">Login</a>
+        </p>
+      </div>
+    </section>
+  </div>
 
   <script src="auth.js"></script>
 </body>
