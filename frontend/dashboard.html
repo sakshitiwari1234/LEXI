@@ -1,53 +1,70 @@
-main file  
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lexi – Your Learning Companion</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Lexient • Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body>
 
-  <header class="navbar">
-    <div class="logo">LEXIENT</div>
-    <div class="tagline">Your intelligent learning companion</div>
-  </header>
-
-  <main class="container">
-
-    <section class="input-card">
-      <h2>Add New Knowledge</h2>
-
-      <input id="title" placeholder="Title (optional)" />
-      <textarea id="text" placeholder="Paste your article, notes, or learning content here..."></textarea>
-
-      <button id="summarizeBtn">Summarize & Save</button>
-
-      <div class="summary-section">
-        <h3>Summary</h3>
-        <div id="summaryBox">Nothing yet.</div>
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="container nav">
+      <div class="brand">
+        LEXIENT
+        <small>Your intelligent learning companion</small>
       </div>
-    </section>
 
-    <section class="timeline-card">
-      <h2>Knowledge Timeline</h2>
-      <ul id="timeline"></ul>
-    </section>
-    <button id="logoutBtn">Logout</button>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <a class="btn" href="/index.html">Landing</a>
+        <a class="btn" href="/timeline.html">Timeline</a>
+        <button class="btn danger" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </div>
 
+  <main class="container page">
+    <h1 class="h1">Add New Knowledge</h1>
+    <p class="sub">Paste your content → summarize → save → timeline auto updates.</p>
 
+    <div class="grid">
+      <!-- Left: input -->
+      <section class="card formArea">
+        <label for="title">Title (optional)</label>
+        <input id="title" placeholder="Title (optional)" />
+
+        <label for="text">Content</label>
+        <textarea id="text" placeholder="Paste your article, notes, or learning content here..."></textarea>
+
+        <div class="formActions">
+          <button class="btn primary" id="summarizeBtn">Summarize & Save</button>
+        </div>
+
+        <div class="card" style="margin-top:14px; padding:14px;">
+          <h3 style="margin:0 0 8px; font-size:15px;">Summary</h3>
+          <div id="summaryBox" style="color:rgba(233,240,255,0.85); font-weight:700; line-height:1.6;">
+            Nothing yet.
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: timeline -->
+      <section class="card timelineArea">
+        <div class="timelineTitle">
+          <h3>Knowledge Timeline</h3>
+          <span style="color:var(--muted); font-weight:800; font-size:12px;">Latest first</span>
+        </div>
+
+        <ul class="timeline" id="timeline"></ul>
+      </section>
+    </div>
   </main>
 
-  
-  <footer>
-    Built with ❤️ for focused learning and determined attitude. 
-    <!-- i promise that from tomorrow i shall give all of my focus on my project and studeis without any interruptions or distraction with cear and calm mind. my goals for tomorrow are as follows - 
-    
-    syllogism i want to complete ...........................................................................this topic very well , make study time table for deloitte selection and also , project most importnt  , dsa pracitse with tracking of everything promise. -->
+  <footer class="container" style="padding: 18px 0 30px; color:rgba(233,240,255,0.65); font-weight:700; font-size:13px;">
+    Built with ❤️ for focused learning and determined attitude.
   </footer>
-  
+
   <script src="app.js"></script>
-  </body>
+</body>
 </html>
