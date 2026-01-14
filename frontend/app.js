@@ -91,6 +91,15 @@ function hookLogout() {
   });
 }
 
+
+  const tab = new URLSearchParams(window.location.search).get("tab") || "text";
+
+  // optional: just highlight / print tab somewhere
+  const el = document.getElementById("activeTab");
+  if (el) el.textContent = tab.toUpperCase();
+
+
+
 // ---------- init
 requireAuth();
 hookSummarize();

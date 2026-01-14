@@ -1,22 +1,29 @@
-console.log("landing.js loaded");
+<script>
+  function token() {
+    return localStorage.getItem("token");
+  }
 
-const yearEl = document.getElementById("year");
-if (yearEl) yearEl.textContent = new Date().getFullYear();
+  const miniMsg = document.getElementById("miniMsg");
 
-const hamburger = document.getElementById("hamburger");
-const menu = document.getElementById("mobileMenu");
-hamburger?.addEventListener("click", () => menu.classList.toggle("show"));
+  document.querySelectorAll(".miniLink").forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
 
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener("click", (e) => {
-    const id = a.getAttribute("href");
-    if (!id || id === "#") return;
+      const target = link.dataset.target; // text/pdf/video/timeline
 
-    const el = document.querySelector(id);
-    if (!el) return;
+      // ❌ Not logged in
+      if (!token()) {
+        if (miniMsg) miniMsg.textContent = "Please login to access this feature.";
+        setTimeout(() => window.location.href = "/login.html", 300);
+        return;
+      }
 
-    e.preventDefault();
-    menu?.classList.remove("show");
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
+      // ✅ Logged in
+      if (target === "timeline") {
+        window.location.href = "/timeline.html";
+      } else {
+        window.location.href = "/dashboard.html?tab=" + encodeURIComponent(target);
+      }
+    });
   });
-});
+</script>
