@@ -78,6 +78,49 @@ function hookSummarize() {
   });
 }
 
+// pdf upload handler add.
+
+document.getElementById("pdfSummarizeBtn")?.addEventListener("click", async () => {
+  const fileInput = document.getElementById("pdfFile");
+  const title = document.getElementById("title")?.value || "";
+
+  const file = fileInput?.files?.[0];
+  if (!file) {
+    alert("Please select a PDF file first.");
+    return;
+  }
+
+  const t = localStorage.getItem("token");
+  if (!t) {
+    window.location.replace("/login.html");
+    return;
+  }
+
+  const form = new FormData();
+  form.append("file", file);   // MUST match upload.single("file")
+  form.append("title", title);
+
+  const res = await fetch("/pdf/summarize", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${t}` },
+    body: form,
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    alert(data.message || "PDF summarization failed");
+    return;
+  }
+
+  // show summary
+  const box = document.getElementById("summaryBox");
+  if (box) box.textContent = data.summary || "Saved.";
+
+  loadTimeline();
+});
+
+
 // ---------- logout (redirect properly)
 function hookLogout() {
   const logoutBtn = document.getElementById("logoutBtn");
@@ -99,6 +142,7 @@ function hookLogout() {
   if (el) el.textContent = tab.toUpperCase();
 
 
+  
 
 // ---------- init
 requireAuth();

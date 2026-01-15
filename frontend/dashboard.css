@@ -24,6 +24,7 @@ body{
 
 .container{ width: min(1100px, 92%); margin: 0 auto; }
 
+/* Topbar */
 .topbar{
   position: sticky;
   top:0;
@@ -54,6 +55,14 @@ body{
   letter-spacing: 0;
 }
 
+.navActions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+/* Buttons */
 .btn{
   border:1px solid var(--border);
   background: rgba(255,255,255,0.06);
@@ -65,6 +74,9 @@ body{
   text-decoration:none;
   display:inline-flex;
   align-items:center;
+  justify-content:center;
+  height: 44px; /* ✅ same height everywhere */
+  white-space:nowrap;
 }
 .btn:hover{background: rgba(255,255,255,0.10)}
 .btn.primary{
@@ -76,6 +88,7 @@ body{
   border-color: rgba(239,68,68,0.35);
 }
 
+/* Cards */
 .card{
   border:1px solid var(--border);
   background: rgba(18,31,61,0.65);
@@ -98,6 +111,7 @@ body{
   font-size: 14px;
 }
 
+/* Main grid */
 .grid{
   margin-top: 18px;
   display:grid;
@@ -105,15 +119,18 @@ body{
   gap: 14px;
 }
 
+/* Form */
 .formArea{ padding: 16px; }
 .formArea label{
   display:block;
   font-weight: 900;
   font-size: 12px;
   color: rgba(233,240,255,0.78);
-  margin: 10px 0 6px;
+  margin: 12px 0 6px;
 }
-.formArea input, .formArea textarea{
+
+.formArea input,
+.formArea textarea{
   width:100%;
   padding: 12px 12px;
   border-radius: 14px;
@@ -123,15 +140,87 @@ body{
   font-weight: 700;
   outline:none;
 }
-.formArea textarea{ min-height: 180px; resize: vertical; }
 
+.formArea textarea{
+  min-height: 180px;
+  resize: vertical;
+}
+
+/* ✅ Buttons row */
 .formActions{
   display:flex;
   gap:10px;
   flex-wrap:wrap;
+  align-items:center;
   margin-top: 12px;
 }
 
+/* ✅ PDF row alignment (file + button same line) */
+.pdfRow{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  margin-top: 8px;
+}
+
+#pdfFile{
+  flex: 1;
+  height: 44px;               /* ✅ match button height */
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.05);
+  color: rgba(233,240,255,0.85);
+  font-weight: 700;
+  outline:none;
+}
+
+/* make the "choose file" button look ok */
+#pdfFile::-webkit-file-upload-button{
+  height: 32px;
+  margin-right: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.08);
+  color: rgba(233,240,255,0.9);
+  font-weight: 800;
+  cursor:pointer;
+}
+
+/* Summary card */
+.summaryCard{
+  margin-top: 14px;
+  border:1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.04);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.summaryHead{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+  margin-bottom: 8px;
+}
+.summaryHead h3{
+  margin:0;
+  font-size: 15px;
+}
+.summaryHint{
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 12px;
+}
+.summaryBox{
+  color: rgba(233,240,255,0.88);
+  font-weight: 700;
+  line-height: 1.6;
+  font-size: 13px;
+  min-height: 42px;
+}
+
+/* Timeline */
 .timelineArea{ padding: 16px; }
 .timelineTitle{
   display:flex;
@@ -141,6 +230,11 @@ body{
   margin-bottom: 10px;
 }
 .timelineTitle h3{ margin:0; font-size: 15px; }
+.meta{
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 12px;
+}
 
 .timeline{
   margin:0;
@@ -148,6 +242,7 @@ body{
   display:grid;
   gap:10px;
 }
+
 .timeline li{
   list-style:none;
   padding: 10px 10px;
@@ -160,6 +255,21 @@ body{
   font-size: 13px;
 }
 
+/* Footer */
+.footer{
+  padding: 18px 0 30px;
+  color: rgba(233,240,255,0.65);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* Responsive */
 @media (max-width: 900px){
   .grid{grid-template-columns: 1fr;}
+}
+
+@media (max-width: 700px){
+  .pdfRow{flex-direction: column; align-items: stretch;}
+  #pdfFile{width: 100%;}
+  .pdfRow .btn{width: 100%;}
 }

@@ -16,7 +16,7 @@
         <small>Your intelligent learning companion</small>
       </div>
 
-      <div style="display:flex; gap:10px; align-items:center;">
+      <div class="navActions">
         <a class="btn" href="/index.html">Landing</a>
         <a class="btn" href="/timeline.html">Timeline</a>
         <button class="btn danger" id="logoutBtn">Logout</button>
@@ -26,7 +26,7 @@
 
   <main class="container page">
     <h1 class="h1">Add New Knowledge</h1>
-    <p class="sub">Paste your content → summarize → save → timeline auto updates.</p>
+    <p class="sub">Paste text or upload a PDF → summarize → save → timeline updates automatically.</p>
 
     <div class="grid">
       <!-- Left: input -->
@@ -34,18 +34,27 @@
         <label for="title">Title (optional)</label>
         <input id="title" placeholder="Title (optional)" />
 
-        <label for="text">Content</label>
+        <label for="text">Text content</label>
         <textarea id="text" placeholder="Paste your article, notes, or learning content here..."></textarea>
 
         <div class="formActions">
-          <button class="btn primary" id="summarizeBtn">Summarize & Save</button>
+          <button class="btn primary" id="summarizeBtn" type="button">Summarize & Save</button>
         </div>
 
-        <div class="card" style="margin-top:14px; padding:14px;">
-          <h3 style="margin:0 0 8px; font-size:15px;">Summary</h3>
-          <div id="summaryBox" style="color:rgba(233,240,255,0.85); font-weight:700; line-height:1.6;">
-            Nothing yet.
+        <!-- PDF Upload -->
+        <label for="pdfFile">Upload PDF</label>
+        <div class="pdfRow">
+          <input id="pdfFile" type="file" accept="application/pdf" />
+          <button class="btn" id="pdfSummarizeBtn" type="button">Summarize PDF</button>
+        </div>
+
+        <!-- Summary box -->
+        <div class="summaryCard">
+          <div class="summaryHead">
+            <h3>Summary</h3>
+            <span class="summaryHint">Shown after saving</span>
           </div>
+          <div id="summaryBox" class="summaryBox">Nothing yet.</div>
         </div>
       </section>
 
@@ -53,7 +62,7 @@
       <section class="card timelineArea">
         <div class="timelineTitle">
           <h3>Knowledge Timeline</h3>
-          <span style="color:var(--muted); font-weight:800; font-size:12px;">Latest first</span>
+          <span class="meta">Latest first</span>
         </div>
 
         <ul class="timeline" id="timeline"></ul>
@@ -61,8 +70,8 @@
     </div>
   </main>
 
-  <footer class="container" style="padding: 18px 0 30px; color:rgba(233,240,255,0.65); font-weight:700; font-size:13px;">
-    Built with ❤️ for focused learning and determined attitude.
+  <footer class="container footer">
+    Built with ❤️ for focused learning and a calm mind.
   </footer>
 
   <script src="app.js"></script>

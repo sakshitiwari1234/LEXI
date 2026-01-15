@@ -1,4 +1,11 @@
+const multer = require("multer");
+
+// ✅ works for both CommonJS + ESM exports
+const pdfParse = require("pdf-parse");
+
+
 require("dotenv").config();
+
 
 const mongoose = require("mongoose");
 const express = require("express");
@@ -28,6 +35,8 @@ if (!process.env.MONGO_URI) {
   process.exit(1);
 }
 
+
+
 // ---- DB connect
 mongoose
   .connect(process.env.MONGO_URI)
@@ -36,6 +45,16 @@ mongoose
 
 // ---- Serve frontend
 app.use(express.static(path.join(__dirname, "../frontend")));
+
+
+// adding multer setup for file uploads ..
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+});
+
+
+
 
 app.get("/", async (req, res) => {
   res.sendFile(path.join(__dirname, "../frontend/index.html"));
@@ -49,6 +68,8 @@ function signToken(user) {
     { expiresIn: "1h" }
   );
 }
+
+
 
 // ---------------- AUTH ----------------
 app.post("/auth/signup", async (req, res) => {
@@ -123,6 +144,68 @@ app.post("/auth/login", async (req, res) => {
     res.status(500).json({ message: "Login failed" });
   }
 });
+
+
+
+// pdf/summarize route 
+
+app.post("/pdf/summarize", auth, upload.single("file"), async (req, res) => {
+  try {
+    console.log("---- /pdf/summarize HIT ----");
+    console.log("pdfParse typeof:", typeof pdfParse);
+    console.log("file:", req.file?.originalname, req.file?.mimetype, req.file?.size);
+
+    if (!req.file) {
+      return res.status(400).json({ message: "PDF file is required" });
+    }
+
+    // allow PDF mimetype variants (some browsers send application/x-pdf)
+    const mt = req.file.mimetype || "";
+    if (!mt.includes("pdf")) {
+      return res.status(400).json({ message: "Only PDF files are supported" });
+    }
+
+    // ✅ extract
+    const parsed = await pdfParse(req.file.buffer);
+    const text = (parsed?.text || "").trim();
+
+    console.log("extracted text length:", text.length);
+
+    if (!text) {
+      return res.status(400).json({
+        message: "No text found in PDF (scanned PDFs not supported yet)",
+      });
+    }
+
+    // same summary logic
+    const sentences = text
+      .split(".")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const summary =
+      sentences.slice(0, 2).join(". ") + (sentences.length > 2 ? "..." : ".");
+
+    const newNote = new Note({
+      userId: req.user.id,
+      title: req.body.title || req.file.originalname || "PDF Note",
+      originalText: text,
+      summary,
+      sourceType: "pdf",
+      sourceMeta: {
+        filename: req.file.originalname,
+        size: req.file.size,
+      },
+    });
+
+    await newNote.save();
+    return res.json(newNote);
+  } catch (err) {
+    console.error("PDF summarize error FULL:", err);
+    return res.status(500).json({ message: err.message || "PDF summarization failed" });
+  }
+});
+
 
 
 // ------------- PROTECTED NOTES -------------
