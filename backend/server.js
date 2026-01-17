@@ -11,6 +11,7 @@ const mongoose = require("mongoose");
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+//hi everyone hope you are doing greatas alwayssss
 
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
