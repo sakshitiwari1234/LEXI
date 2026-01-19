@@ -106,6 +106,8 @@ document.getElementById("pdfSummarizeBtn")?.addEventListener("click", async () =
     body: form,
   });
 
+  
+
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
@@ -121,6 +123,8 @@ document.getElementById("pdfSummarizeBtn")?.addEventListener("click", async () =
 });
 
 
+
+
 // ---------- logout (redirect properly)
 function hookLogout() {
   const logoutBtn = document.getElementById("logoutBtn");
@@ -133,6 +137,9 @@ function hookLogout() {
     window.location.replace("/login.html"); // better than reload
   });
 }
+
+
+
 
 
   const tab = new URLSearchParams(window.location.search).get("tab") || "text";

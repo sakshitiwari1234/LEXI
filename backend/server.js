@@ -16,6 +16,7 @@ const User = require("./models/User");
 const auth = require("./middleware/auth");
 
 const app = express();
+// hi const app will start 
 
 app.use(cors());
 app.use(express.json());
