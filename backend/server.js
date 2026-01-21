@@ -74,6 +74,67 @@ function signToken(user) {
   );
 }
 
+// ----------------- YouTube helpers -----------------
+
+/**
+ * Extract YouTube video ID from:
+ * - full URL (watch?v=..., youtu.be/..., embed/...)
+ * - or directly 11-char video id
+ */
+function extractYouTubeVideoId(input) {
+  if (!input) return null;
+  const s = String(input).trim();
+
+  // if user directly pasted 11-char id
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+
+  // try to parse from URL patterns
+  const regExp =
+    /^.*(?:(?:youtu\.be\/|v\/|\/u\/\w\/|embed\/|shorts\/|watch\?))\??v?=?([^#&?]*).*/;
+  const match = s.match(regExp);
+  const id = match && match[1];
+  return id && id.length === 11 ? id : null;
+}
+
+/**
+ * Fetch transcript using @playzone/youtube-transcript.
+ * We use dynamic import to avoid CommonJS/ESM headaches.
+ */
+async function fetchYouTubeTranscript(videoId) {
+  const mod = await import("@playzone/youtube-transcript");
+  const api = mod.YouTubeTranscriptApi || mod.default?.YouTubeTranscriptApi;
+
+  if (!api) throw new Error("YouTube transcript library not loaded properly.");
+
+  // returns array of transcript lines [{text, start, dur}, ...]
+  const items = await api.fetch(videoId);
+
+  // join to one big text
+  const text = (items || [])
+    .map((x) => (x?.text || "").trim())
+    .filter(Boolean)
+    .join(" ");
+
+  return text.trim();
+}
+
+/**
+ * Same summary logic (keep consistent across text/pdf/video)
+ */
+function makeSummaryFromText(text) {
+  const sentences = text
+    .split(".")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return (
+    sentences.slice(0, 2).join(". ") +
+    (sentences.length > 2 ? "..." : ".")
+  );
+}
+
+
+
 // ---------------- AUTH ----------------
 app.post("/auth/signup", async (req, res) => {
   try {
@@ -161,6 +222,57 @@ app.post("/summarize", auth, async (req, res) => {
     res.status(500).json({ message: "Summarization failed" });
   }
 });
+
+
+// ------------- YOUTUBE VIDEO SUMMARIZE -------------
+app.post("/video/summarize", auth, async (req, res) => {
+  try {
+    const { title, urlOrId } = req.body;
+
+    if (!urlOrId || !String(urlOrId).trim()) {
+      return res.status(400).json({ message: "YouTube URL or Video ID is required" });
+    }
+
+    const videoId = extractYouTubeVideoId(urlOrId);
+    if (!videoId) {
+      return res.status(400).json({ message: "Invalid YouTube URL/ID" });
+    }
+
+    // 1) fetch transcript
+    const transcriptText = await fetchYouTubeTranscript(videoId);
+
+    if (!transcriptText) {
+      return res.status(400).json({
+        message: "Transcript not available for this video (captions might be disabled)",
+      });
+    }
+
+    // 2) summarize
+    const summary = makeSummaryFromText(transcriptText);
+
+    // 3) save note
+    const newNote = new Note({
+      userId: req.user.id,
+      title: title || `YouTube: ${videoId}`,
+      originalText: transcriptText,
+      summary,
+      sourceType: "video",
+      sourceMeta: {
+        videoId,
+        input: urlOrId,
+      },
+    });
+
+    await newNote.save();
+    return res.json(newNote);
+  } catch (err) {
+    console.error("YouTube summarize error:", err);
+    return res.status(500).json({
+      message: err.message || "Video summarization failed",
+    });
+  }
+});
+
 
 // ------------- PDF SUMMARIZE -------------
 app.post("/pdf/summarize", auth, upload.single("file"), async (req, res) => {

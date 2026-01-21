@@ -1,14 +1,24 @@
 console.log("app.js loaded");
 
-// ---------- helpers
+/* =========================
+   Helpers
+========================= */
+
+/** Get JWT token saved after login */
 function token() {
   return localStorage.getItem("token");
 }
 
+/** Redirect user to login page */
 function goLogin() {
   window.location.replace("/login.html");
 }
 
+/**
+ * Fetch wrapper for protected APIs.
+ * - Adds Authorization header automatically
+ * - Redirects to login if token missing/expired
+ */
 async function apiFetch(url, options = {}) {
   const t = token();
   if (!t) {
@@ -20,11 +30,15 @@ async function apiFetch(url, options = {}) {
     ...options,
     headers: {
       ...(options.headers || {}),
-      "Content-Type": "application/json",
+      // Only set JSON content-type when we are actually sending JSON
+      ...(options.body && typeof options.body === "string"
+        ? { "Content-Type": "application/json" }
+        : {}),
       Authorization: `Bearer ${t}`,
     },
   });
 
+  // If token expired/invalid, force relogin
   if (res.status === 401) {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -35,20 +49,24 @@ async function apiFetch(url, options = {}) {
   return res;
 }
 
-// ---------- page guards
+/** Ensure user is logged in (dashboard protection) */
 function requireAuth() {
   if (!token()) goLogin();
 }
 
-// ---------- timeline loader (only if timeline exists)
+/* =========================
+   Timeline loader
+========================= */
+
+/** Load notes list and render into <ul id="timeline"> */
 async function loadTimeline() {
   const list = document.getElementById("timeline");
-  if (!list) return; // prevents crash on pages without timeline
+  if (!list) return; // if timeline not present on current page, skip
 
   const res = await apiFetch("/notes");
   if (!res) return;
 
-  const notes = await res.json();
+  const notes = await res.json().catch(() => []);
   list.innerHTML = "";
 
   notes.forEach((note) => {
@@ -58,8 +76,11 @@ async function loadTimeline() {
   });
 }
 
-// ---------- summarize handler (only if button exists)
-function hookSummarize() {
+/* =========================
+   Text summarization
+========================= */
+
+function hookTextSummarize() {
   const btn = document.getElementById("summarizeBtn");
   if (!btn) return;
 
@@ -73,59 +94,116 @@ function hookSummarize() {
     });
 
     if (!res) return;
-    await res.json();
+
+    const data = await res.json().catch(() => ({}));
+
+    // show summary (optional)
+    const box = document.getElementById("summaryBox");
+    if (box) box.textContent = data.summary || "Saved.";
+
     loadTimeline();
   });
 }
 
-// pdf upload handler add.
+/* =========================
+   PDF summarization
+========================= */
 
-document.getElementById("pdfSummarizeBtn")?.addEventListener("click", async () => {
-  const fileInput = document.getElementById("pdfFile");
-  const title = document.getElementById("title")?.value || "";
+function hookPdfSummarize() {
+  const pdfBtn = document.getElementById("pdfSummarizeBtn");
+  if (!pdfBtn) return;
 
-  const file = fileInput?.files?.[0];
-  if (!file) {
-    alert("Please select a PDF file first.");
-    return;
-  }
+  pdfBtn.addEventListener("click", async () => {
+    const fileInput = document.getElementById("pdfFile");
+    const file = fileInput?.files?.[0];
+    const title = document.getElementById("title")?.value || "";
 
-  const t = localStorage.getItem("token");
-  if (!t) {
-    window.location.replace("/login.html");
-    return;
-  }
+    if (!file) {
+      alert("Please select a PDF file first.");
+      return;
+    }
 
-  const form = new FormData();
-  form.append("file", file);   // MUST match upload.single("file")
-  form.append("title", title);
+    const t = token();
+    if (!t) return goLogin();
 
-  const res = await fetch("/pdf/summarize", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${t}` },
-    body: form,
+    // FormData is used for sending files (JSON can't carry raw files properly)
+    const form = new FormData();
+    form.append("file", file); // MUST match upload.single("file") in backend
+    form.append("title", title);
+
+    let res;
+    try {
+      res = await fetch("/pdf/summarize", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${t}` }, // do NOT set Content-Type manually for FormData
+        body: form,
+      });
+    } catch (e) {
+      console.error("PDF network error:", e);
+      alert("Server not reachable.");
+      return;
+    }
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      alert(data.message || `PDF summarization failed (HTTP ${res.status})`);
+      return;
+    }
+
+    // show summary in UI
+    const box = document.getElementById("summaryBox");
+    if (box) box.textContent = data.summary || "Saved.";
+
+    loadTimeline();
   });
+}
 
-  
+/* =========================
+   YouTube summarization
+========================= */
 
-  const data = await res.json().catch(() => ({}));
+function hookYouTubeSummarize() {
+  const ytBtn = document.getElementById("ytSummarizeBtn");
+  if (!ytBtn) return;
 
-  if (!res.ok) {
-    alert(data.message || "PDF summarization failed");
-    return;
-  }
+  ytBtn.addEventListener("click", async () => {
+    console.log("✅ YT button clicked");
 
-  // show summary
-  const box = document.getElementById("summaryBox");
-  if (box) box.textContent = data.summary || "Saved.";
+    const urlOrId = document.getElementById("ytInput")?.value?.trim();
+    const title = document.getElementById("title")?.value?.trim() || "";
 
-  loadTimeline();
-});
+    if (!urlOrId) {
+      alert("Please paste YouTube URL or Video ID");
+      return;
+    }
 
+    const res = await apiFetch("/video/summarize", {
+      method: "POST",
+      body: JSON.stringify({ urlOrId, title }),
+    });
 
+    if (!res) return;
 
+    const data = await res.json().catch(() => ({}));
 
-// ---------- logout (redirect properly)
+    if (!res.ok) {
+      alert(data.message || `Video summarization failed (HTTP ${res.status})`);
+      return;
+    }
+
+    // show summary
+    const box = document.getElementById("summaryBox");
+    if (box) box.textContent = data.summary || "Saved.";
+
+    loadTimeline();
+  });
+}
+
+/* =========================
+   Logout
+========================= */
+
 function hookLogout() {
   const logoutBtn = document.getElementById("logoutBtn");
   if (!logoutBtn) return;
@@ -134,28 +212,17 @@ function hookLogout() {
     console.log("Logout clicked ✅");
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    window.location.replace("/login.html"); // better than reload
+    window.location.replace("/login.html");
   });
 }
 
+/* =========================
+   Init (run once)
+========================= */
 
-
-
-
-  const tab = new URLSearchParams(window.location.search).get("tab") || "text";
-
-  // optional: just highlight / print tab somewhere
-  const el = document.getElementById("activeTab");
-  if (el) el.textContent = tab.toUpperCase();
-
-
-  
-
-// ---------- init
 requireAuth();
-hookSummarize();
+hookTextSummarize();
+hookPdfSummarize();
+hookYouTubeSummarize();
 hookLogout();
 loadTimeline();
-
-
-// hiii there 
