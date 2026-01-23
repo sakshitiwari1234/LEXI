@@ -168,6 +168,8 @@ function hookPdfSummarize() {
 ========================= */
 // youtube summarization github login 
 
+//signup brooooooo
+
 function hookYouTubeSummarize() {
   const ytBtn = document.getElementById("ytSummarizeBtn");
   if (!ytBtn) return;
