@@ -130,7 +130,7 @@ function hookPdfSummarize() {
     const form = new FormData();
     form.append("file", file); // MUST match upload.single("file") in backend
     form.append("title", title);
-
+//  
     let res;
     try {
       res = await fetch("/pdf/summarize", {
@@ -151,6 +151,10 @@ function hookPdfSummarize() {
       return;
     }
 
+    // if(!res.ok){
+    
+    // alert(data.message || 'PDF summarization failed http st status resolved and also noboloi dsepraete and free with solo adventure and grlosss eople notcies fjapgalpanti and just work hard stay calm and be at peace with yourself if not the world beyour )
+
     // show summary in UI
     const box = document.getElementById("summaryBox");
     if (box) box.textContent = data.summary || "Saved.";
@@ -162,6 +166,7 @@ function hookPdfSummarize() {
 /* =========================
    YouTube summarization
 ========================= */
+// youtube summarization github login 
 
 function hookYouTubeSummarize() {
   const ytBtn = document.getElementById("ytSummarizeBtn");
