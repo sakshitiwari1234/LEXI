@@ -168,7 +168,7 @@ function hookPdfSummarize() {
 ========================= */
 // youtube summarization github login 
 
-//signup brooooooo
+//signup brooooooo and what should i say . i am not feeling like doing anything today really but do not what to do insteasd i want ot study very hard.
 
 function hookYouTubeSummarize() {
   const ytBtn = document.getElementById("ytSummarizeBtn");
