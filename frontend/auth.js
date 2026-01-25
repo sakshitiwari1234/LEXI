@@ -9,6 +9,7 @@ function setMsg(text, ok = false) {
 
 // ---------- LOGIN ----------
 const loginForm = document.getElementById("loginForm");
+// login login login 
 
 async function doLogin() {
   const email = document.getElementById("email").value.trim();
