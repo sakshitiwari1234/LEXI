@@ -1,5 +1,44 @@
+# Node
 node_modules/
-.env
 build/
-backend/package-lock.json
-backend/package.json
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Large ML files
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+
+# ML models / datasets
+models/
+datasets/
+data/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local T5 model weights
+T5_model/t5_local_model/model.safetensors
