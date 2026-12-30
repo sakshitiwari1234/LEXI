@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const axios = require("axios");
 
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -20,6 +21,18 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+// ---- T5 AI service
+const T5_SERVICE_URL = "http://127.0.0.1:5000";
+
+async function summarizeWithT5(text) {
+  const response  = await axios.post(
+    `${T5_SERVICE_URL}/summarize`,
+    { text },
+    {timeout: 120000}
+  );
+
+  return response.data.summary ; 
+}
 
 // ---- Safety checks
 if (!process.env.JWT_SECRET) {
@@ -198,13 +211,7 @@ app.post("/summarize", auth, async (req, res) => {
       return res.status(400).json({ message: "Text is required" });
     }
 
-    const sentences = text
-      .split(".")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const summary =
-      sentences.slice(0, 2).join(". ") + (sentences.length > 2 ? "..." : ".");
+    const summary = await summarizeWithT5(text);
 
     const newNote = new Note({
       userId: req.user.id,
@@ -216,10 +223,15 @@ app.post("/summarize", auth, async (req, res) => {
     });
 
     await newNote.save();
+
     res.json(newNote);
   } catch (err) {
     console.error("Text summarize error:", err);
-    res.status(500).json({ message: "Summarization failed" });
+
+    res.status(500).json({
+      message: "Summarization failed",
+      error: err.message,
+    });
   }
 });
 
@@ -301,14 +313,7 @@ app.post("/pdf/summarize", auth, upload.single("file"), async (req, res) => {
       });
     }
 
-    // same summary logic
-    const sentences = text
-      .split(".")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const summary =
-      sentences.slice(0, 2).join(". ") + (sentences.length > 2 ? "..." : ".");
+    const summary = await summarizeWithT5(text);
 
     const newNote = new Note({
       userId: req.user.id,

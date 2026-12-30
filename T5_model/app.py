@@ -1,13 +1,14 @@
 from flask import Flask, request, jsonify, render_template
 from transformers import T5Tokenizer, T5ForConditionalGeneration
 import torch
+import os
 
 # Flask app
 # template_folder="." means index.html is in the same folder as app.py
 app = Flask(__name__)
 
 # Local downloaded T5 model path
-local_path = "./t5_local_model"
+local_path = os.path.join(os.path.dirname(__file__) , "t5_local_model")
 
 print("Loading tokenizer...")
 tokenizer = T5Tokenizer.from_pretrained(local_path, local_files_only=True)
@@ -44,6 +45,7 @@ def generate_summary(text):
             max_length=150,
             min_length=30,
             num_beams=4,
+            no_repeat_ngram_size=3,
             early_stopping=True
         )
 

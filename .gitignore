@@ -21,6 +21,8 @@ __pycache__/
 *.safetensors
 *.ckpt
 
+# we will connect T5_model_local , 
+
 # ML models / datasets
 models/
 datasets/
@@ -42,3 +44,5 @@ Thumbs.db
 
 # Local T5 model weights
 T5_model/t5_local_model/model.safetensors
+
+
