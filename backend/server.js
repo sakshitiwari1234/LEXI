@@ -111,19 +111,35 @@ function extractYouTubeVideoId(input) {
 
 /**
  * Fetch transcript using @playzone/youtube-transcript.
- * We use dynamic import to avoid CommonJS/ESM headaches.
+ * Import dist/api directly to avoid loading the package CLI.
  */
 async function fetchYouTubeTranscript(videoId) {
-  const mod = await import("@playzone/youtube-transcript");
-  const api = mod.YouTubeTranscriptApi || mod.default?.YouTubeTranscriptApi;
+  const { YouTubeTranscriptApi } = require("@playzone/youtube-transcript/dist/api");
 
-  if (!api) throw new Error("YouTube transcript library not loaded properly.");
+  if (!YouTubeTranscriptApi) {
+    throw new Error("YouTube transcript library not loaded properly.");
+  }
 
-  // returns array of transcript lines [{text, start, dur}, ...]
-  const items = await api.fetch(videoId);
+  const api = new YouTubeTranscriptApi();
+
+  // list available transcripts; prefer English, else first manual/generated
+  const transcriptList = await api.list(videoId);
+  const availableTranscripts = transcriptList.getAllTranscripts();
+
+  if (!availableTranscripts.length) {
+    return "";
+  }
+
+  const selectedTranscript =
+    availableTranscripts.find((t) => t?.languageCode === "en") ||
+    availableTranscripts[0];
+
+  // returns FetchedTranscript containing .snippets [{text, start, duration}, ...]
+  const transcript = await selectedTranscript.fetch();
+  const items = Array.isArray(transcript) ? transcript : (transcript?.snippets || []);
 
   // join to one big text
-  const text = (items || [])
+  const text = items
     .map((x) => (x?.text || "").trim())
     .filter(Boolean)
     .join(" ");
@@ -260,7 +276,7 @@ app.post("/video/summarize", auth, async (req, res) => {
     }
 
     // 2) summarize
-    const summary = makeSummaryFromText(transcriptText);
+    const summary = await summarizeWithT5(transcriptText);
 
     // 3) save note
     const newNote = new Note({
